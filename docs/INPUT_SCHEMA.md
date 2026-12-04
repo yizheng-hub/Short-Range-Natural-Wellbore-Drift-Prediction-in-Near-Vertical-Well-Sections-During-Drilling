@@ -120,3 +120,7 @@ Before modeling, the upstream standardisation pipeline must also establish that:
 
 `--accept-preaudited-input` is an explicit acknowledgement of these upstream
 responsibilities. It should not be used to bypass an audit.
+
+## Adjacent-station table
+
+Supply one row per protocol, anonymous well and start depth. Required fields are protocol (whole_well or later_wells), well_id_std, MD and horizon_m (metres), and fold (whole-well assignment). For each prefix pred (base forecast), truth (recorded displacement), tangent and ps_direct_blend (direct blend), supply two columns ending in _XE and _YN in the same horizontal frame, in metres. The boolean strict_history and strict_future fields identify the confirmed rotary subgroup. Match the later-well identifiers across protocols. The evaluation starts with out-of-well base forecasts; it updates each prediction using completed contiguous intervals in that well.

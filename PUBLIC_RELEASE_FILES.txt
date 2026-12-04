@@ -22,3 +22,4 @@ src/natural_drift/modeling.py
 tests/test_causal_features.py
 tests/test_coordinate_continuity.py
 tests/test_modeling.py
+run_station_evaluation.py

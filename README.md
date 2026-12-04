@@ -1,31 +1,18 @@
-# Short-Range Natural Wellbore Drift Prediction
+# Short-range forecasting of natural wellbore drift
 
-This repository contains the public, de-identified implementation of the
-strict prediction-time-causal 23-feature protocol described in *Geometry-
-Anchored Forecasting of Short-Range Natural Wellbore Drift in Near-Vertical
-Sections During Drilling*.
+How far will a near-vertical wellbore move horizontally if rotary drilling continues, and where will the next survey place it? The study compares forecasts from the same recorded start. Fixed-distance analyses use 40,220 forecast origins in 23 wells. Adjacent-station analyses use 709 survey pairs in 16 wells.
 
-The primary forecast is future horizontal displacement conditional on
-continued natural rotary drilling. Current causal inclination and azimuth
-define a tangent projection; LightGBM predicts the eastward and northward
-residuals. Residual shrinkage is selected only within the outer-training wells.
+## Adjacent survey stations
 
-## What is included
+Run the comparison on prepared displacement forecasts from held-out wells:
 
-- the frozen 23 predictor names and six horizons;
-- stepwise-causal 10 and 30 m trajectory-history construction;
-- the physical coordinate-continuity audit;
-- fivefold complete-well outer validation;
-- fourfold complete-well inner selection of the residual weight;
-- training-fold median imputation, standardisation and separate Yeo-Johnson
-  residual transformations;
-- pooled displacement metrics and anonymous CSV/Parquet input interfaces;
-- the current manuscript, Supplementary Information and frozen aggregate results.
+```bash
+python run_station_evaluation.py --input anonymous_station_pairs.parquet --output-dir outputs/stations
+```
 
-The repository intentionally excludes field data, derived row-level results,
-trained models, figures, notebooks, plotting/export code and source-system
-adapters. A user with authorised data must first map those data to the schema in
-[`docs/INPUT_SCHEMA.md`](docs/INPUT_SCHEMA.md).
+The program compares tangent extrapolation, the direct blend and history-based corrections. It writes aggregate errors and paired well-bootstrap intervals. Earlier surveys brought the predicted endpoint closer in 14 of 16 wells. The change in drift-distance error was smaller and varied among wells.
+
+[Study abstract](docs/MANUSCRIPT.md) · [Methods](docs/SUPPLEMENTARY_INFORMATION.md) · [Aggregate results](docs/PROTOCOL_23D_FREEZE_RESULTS.md) · [Input schema](docs/INPUT_SCHEMA.md)
 
 ## Installation
 
@@ -36,7 +23,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-## Run the primary model
+## Fixed-distance residual benchmark
 
 With a prepared endpoint table and a 1 m reference trajectory:
 
@@ -70,19 +57,6 @@ python run_coordinate_audit.py \
   --horizon 30 \
   --output outputs/coordinate_audit_30m.csv
 ```
-
-## Frozen primary result
-
-The final 30 m cohort contains 27,516 endpoints from 196 retained runs in 30
-wells. Tangent displacement-vector MAE is 0.108472 m and nested residual MAE is
-0.106059 m. Full aggregate results are in
-[`docs/PROTOCOL_23D_FREEZE_RESULTS.md`](docs/PROTOCOL_23D_FREEZE_RESULTS.md).
-
-The 0.106059 m result evaluates displacement vectors and does not require an
-absolute current-coordinate anchor. The rolling plan-view figure in the paper
-is reference-anchored. A separate causal absolute-endpoint reconstruction adds
-predicted displacement to the causal current XE/YN estimate and has a 0.162265
-m MAE. These quantities are not interchangeable.
 
 ## Tests
 
