@@ -11,6 +11,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
+from natural_drift.paths import PATHS
 from natural_drift.coordinate_continuity import audit_coordinate_continuity
 
 
@@ -28,7 +29,7 @@ def main() -> None:
     parser.add_argument("--endpoints", required=True)
     parser.add_argument("--trajectory", required=True)
     parser.add_argument("--horizon", required=True, type=float)
-    parser.add_argument("--output", required=True)
+    parser.add_argument("--output", default=PATHS["audit"])
     args = parser.parse_args()
     endpoints = read_table(args.endpoints)
     trajectory = read_table(args.trajectory)

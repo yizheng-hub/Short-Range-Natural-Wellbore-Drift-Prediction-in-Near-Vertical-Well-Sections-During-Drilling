@@ -1,0 +1,6 @@
+# Default paths relative to the repository root.
+[paths]
+audit = "output/coordinate_audit.csv"
+predictions = "intermediate/modeling"
+modeling = "result/modeling"
+stations = "result/stations"

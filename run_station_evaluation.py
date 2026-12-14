@@ -3,6 +3,10 @@ import argparse
 from pathlib import Path
 import numpy as np
 import pandas as pd
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+from natural_drift.paths import PATHS
 
 def replay(data):
     data = data.sort_values(["well_id_std", "MD"]).reset_index(drop=True)
@@ -94,6 +98,6 @@ def evaluate(archive, output_dir):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, required=True)
-    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--output-dir", type=Path, default=PATHS["stations"])
     args = parser.parse_args()
     evaluate(pd.read_parquet(args.input), args.output_dir)

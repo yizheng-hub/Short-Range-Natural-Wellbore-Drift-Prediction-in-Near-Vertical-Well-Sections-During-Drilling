@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from natural_drift.constants import HORIZONS_M, PRIMARY_FEATURES
+from natural_drift.paths import PATHS
 from natural_drift.coordinate_continuity import audit_coordinate_continuity
 from natural_drift.modeling import ModelConfig, fit_nested_residual_oof
 
@@ -21,7 +22,7 @@ def parse_args() -> argparse.Namespace:
         description="Fivefold whole-well nested residual forecasting."
     )
     parser.add_argument("--input", required=True, help="Prepared endpoint CSV or Parquet file")
-    parser.add_argument("--output-dir", default="outputs/modeling")
+    parser.add_argument("--output-dir", help="Save all modeling files together in this directory")
     parser.add_argument(
         "--horizons",
         nargs="+",
@@ -76,7 +77,9 @@ def main() -> None:
     missing_features = set(PRIMARY_FEATURES).difference(data.columns)
     if missing_features:
         raise ValueError(f"Input is missing primary features: {sorted(missing_features)}")
-    output_dir = Path(args.output_dir)
+    output_dir = Path(args.output_dir) if args.output_dir else PATHS["modeling"]
+    predictions = output_dir if args.output_dir else PATHS["predictions"]
+    predictions.mkdir(parents=True, exist_ok=True)
     output_dir.mkdir(parents=True, exist_ok=True)
     all_metrics = []
     all_weights = []
@@ -100,7 +103,7 @@ def main() -> None:
             horizon_m=horizon,
             config=ModelConfig(),
         )
-        oof.to_csv(output_dir / f"oof_predictions_{horizon}m.csv", index=False)
+        oof.to_csv(predictions / f"oof_predictions_{horizon}m.csv", index=False)
         all_metrics.append(metrics.assign(horizon_m=horizon))
         all_weights.append(weights)
 
@@ -110,7 +113,7 @@ def main() -> None:
     pd.concat(all_weights, ignore_index=True).to_csv(
         output_dir / "selected_residual_weights.csv", index=False
     )
-    print(f"Completed horizons {args.horizons}; outputs: {output_dir.resolve()}")
+    print(f"Completed horizons {args.horizons}; metrics in {output_dir.resolve()}, predictions in {predictions.resolve()}")
 
 
 if __name__ == "__main__":
