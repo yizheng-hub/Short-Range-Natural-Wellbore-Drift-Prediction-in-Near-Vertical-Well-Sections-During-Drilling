@@ -25,6 +25,10 @@ The workflow generates [11 figures and up to six tables](docs/PROTOCOL_23D_FREEZ
 
 [Study](docs/MANUSCRIPT.md) · [Methods](docs/SUPPLEMENTARY_INFORMATION.md) · [Access](PUBLIC_RELEASE.md)
 
+## Sensitivity analyses
+
+With the [additional prepared inputs](docs/INPUT_SCHEMA.md#sensitivity-inputs) in `data/sensitivity/`, the same command also writes four tables. These quantify the effects of the local frames and projection choices, paired differences in forecast gains, transfer between groups of wells and coordinate rounding. Results are written to `result/multi_horizon/`.
+
 ## Auxiliary analyses
 
 The adjacent-station utility evaluates supplied forecasts on single intervals. Use the multi-horizon command above for comparisons across the 633 common origins.

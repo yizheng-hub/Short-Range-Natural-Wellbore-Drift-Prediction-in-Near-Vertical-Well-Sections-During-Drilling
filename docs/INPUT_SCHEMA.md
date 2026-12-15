@@ -132,3 +132,15 @@ Use stable anonymous codes W01 through W16 in the published order. Never commit 
 * data/geometry.csv contains 709 adjacent intervals sorted by well_id_std and MD. Supply MD and horizon_m in metres, tangent_XE, tangent_YN, truth_XE, truth_YN as east/north displacements in metres, end_inc and end_az in degrees, anonymous current_XE_source, contiguous chain identifier unique across wells, and boolean strict_history and strict_future for sensitivity analysis only.
 * data/pairs.parquet contains protocol (whole_well or later_wells), well_id_std, MD, pred_XE and pred_YN. Supply one held-out forecast per interval in each applicable protocol, in metres. The later protocol covers 305 intervals. Match the same anonymous codes and depths as geometry.csv.
 * Table S5 additionally reads data/model_comparison_23d_1m_h30m/model_vector_metrics.csv and data/sequence_seed_stability_23d_1m_h30m/sequence_seed_summary.csv. See the predictor names and columns in src/multi_horizon/tables.py.
+
+## Sensitivity inputs
+
+The optional data/sensitivity directory contains prepared arrays and held-out predictions. Use consistent anonymous keys throughout. Keep all inputs outside version control.
+
+* groups.csv links well_id_std to an anonymous block code. Preserve the two group memberships.
+* late_well_diagnosis/origins.parquet gives well_id_std, MD, cohort and azimuth_rad in the original feature row order.
+* history.npz contains h (n by 30), u and v (n by 2), usable (boolean vector) and reports (n by p), in the same order as origins. See learning.inputs for the two local frames.
+* cross_amplitude/predictions.parquet, direction_replay/direction_predictions.parquet and direction_replay/projection_predictions.parquet contain the held-out variants selected in sensitivity.py. Keep protocol, method, cohort, well_id_std and MD for matching.
+* coordinates.npy gives the start and end horizontal coordinates of every geometry.csv interval in metres, shape (709, 2, 2), east then north. Translate each well by a constant integer number of metres to preserve the rounding grid.
+
+The script verifies that coordinate differences reproduce the reference displacements and that the two held-out groups recover the pooled tangent errors.

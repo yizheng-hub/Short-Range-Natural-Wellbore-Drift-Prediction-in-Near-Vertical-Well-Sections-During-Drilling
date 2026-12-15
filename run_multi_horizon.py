@@ -10,7 +10,10 @@ def main():
     from shutil import copyfile
     for name in ('geometry.csv', 'pairs.parquet'):
         copyfile(project / 'data' / name, output / name)
-    for stage in ('replay','robustness','controls','region_replay','figures','tables'):
+    stages = ['replay','robustness','controls','region_replay','figures','tables']
+    if (project / 'data/sensitivity').is_dir():
+        stages.append('sensitivity')
+    for stage in stages:
         print(f'[RUN] Multi-horizon forecasts: {stage}', flush=True)
         subprocess.run([sys.executable,'-B',str(scripts / (stage+'.py')),str(project)],cwd=output,check=True)
 

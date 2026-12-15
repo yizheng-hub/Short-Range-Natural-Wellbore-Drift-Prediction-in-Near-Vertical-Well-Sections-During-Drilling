@@ -142,11 +142,12 @@ for j,a in enumerate(ax):
  z=sub(g,'later' if j%2 else 'whole')
  if j<2:
   x=np.arange(3);u=z.bearing.values;v=u+z.length.values
-  for low,high,c,l in [(0,u,green,'Bearing'),(u,v,orange,'Length')]:
-   a.fill_between(x,low,high,color=('#32648E' if c==green else '#A85542'),alpha=1,label=l)
-   a.plot(x,high,'o-',color=c,ms=5)
-  for i in range(3):a.text(i,v[i]+.035*max(v),f'{100*u[i]/v[i]:.0f}%',ha='center',fontsize=9,color=green,weight='bold')
-  a.set(ylim=(0,1.23*max(v)),ylabel='Endpoint error\nreduction (mm)',xlim=(-.12,2.12))
+  for low,high,c,l in [(0,u,'#00645F','Bearing'),(u,v,'#C38B36','Length')]:
+   a.bar(x,high-low,bottom=low,width=.52,color=c,edgecolor='white',lw=.55,label=l)
+  for i in range(3):
+   a.text(i,v[i]+.022*v.max(),f'{v[i]:.1f}',ha='center',fontsize=9,weight='bold')
+   a.text(i+.31,u[i],f'{100*u[i]/v[i]:.0f}%',ha='left',va='center',fontsize=8.5,color='#00524D',weight='bold')
+  a.set(ylim=(0,1.17*v.max()),ylabel='Endpoint error\nreduction (mm)',xlim=(-.5,2.79))
  else:
   m='later' if j%2 else 'whole'
   for key,c,off,l in [('tangent',blue,-.17,'Tangent'),('raw',green,.17,'Forecast')]:

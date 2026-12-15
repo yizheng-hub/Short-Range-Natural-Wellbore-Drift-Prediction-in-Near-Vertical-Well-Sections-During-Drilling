@@ -26,6 +26,7 @@ src/multi_horizon/learning.py
 src/multi_horizon/region_replay.py
 src/multi_horizon/replay.py
 src/multi_horizon/robustness.py
+src/multi_horizon/sensitivity.py
 src/multi_horizon/tables.py
 src/natural_drift/__init__.py
 src/natural_drift/causal_features.py
