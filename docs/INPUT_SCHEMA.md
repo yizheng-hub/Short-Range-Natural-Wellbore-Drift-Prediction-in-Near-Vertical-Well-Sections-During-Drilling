@@ -123,4 +123,12 @@ responsibilities. It should not be used to bypass an audit.
 
 ## Adjacent-station table
 
-Supply one row per protocol, anonymous well and start depth. Required fields are protocol (whole_well or later_wells), well_id_std, MD and horizon_m (metres), and fold (whole-well assignment). For each prefix pred (base forecast), truth (recorded displacement), tangent and ps_direct_blend (direct blend), supply two columns ending in _XE and _YN in the same horizontal frame, in metres. The boolean strict_history and strict_future fields identify the confirmed rotary subgroup. Match the later-well identifiers across protocols. The evaluation starts with out-of-well base forecasts; it updates each prediction using completed contiguous intervals in that well.
+Supply one row per protocol, anonymous well and start depth. Required fields are protocol (whole_well or later_wells), well_id_std, MD and horizon_m (metres), and fold (whole-well assignment). For each prefix pred (base forecast), truth (recorded displacement), tangent and direct_blend (direct blend), supply two columns ending in _XE and _YN in the same horizontal frame, in metres. The boolean strict_history and strict_future fields identify the confirmed rotary subgroup. Match the later-well identifiers across protocols. The evaluation starts with out-of-well base forecasts; it updates each prediction using completed contiguous intervals in that well.
+
+## Multi-horizon replay
+
+Use stable anonymous codes W01 through W16 in the published order. Never commit the identifier mapping. The study checks assume the original cohort size.
+
+* data/geometry.csv contains 709 adjacent intervals sorted by well_id_std and MD. Supply MD and horizon_m in metres, tangent_XE, tangent_YN, truth_XE, truth_YN as east/north displacements in metres, end_inc and end_az in degrees, anonymous current_XE_source, contiguous chain identifier unique across wells, and boolean strict_history and strict_future for sensitivity analysis only.
+* data/pairs.parquet contains protocol (whole_well or later_wells), well_id_std, MD, pred_XE and pred_YN. Supply one held-out forecast per interval in each applicable protocol, in metres. The later protocol covers 305 intervals. Match the same anonymous codes and depths as geometry.csv.
+* Table S5 additionally reads data/model_comparison_23d_1m_h30m/model_vector_metrics.csv and data/sequence_seed_stability_23d_1m_h30m/sequence_seed_summary.csv. See the predictor names and columns in src/multi_horizon/tables.py.

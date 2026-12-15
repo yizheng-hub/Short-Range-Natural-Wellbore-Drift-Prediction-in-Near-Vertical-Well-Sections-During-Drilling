@@ -54,7 +54,7 @@ def evaluate(archive, output_dir):
     all_results = []
     for protocol, batch in (("whole_well",whole),("later_wells",later)):
         data, base, truth, tangent, heading, vector, radial = batch
-        estimates={"tangent":tangent,"direct_blend":data[["ps_direct_blend_XE","ps_direct_blend_YN"]].to_numpy(),
+        estimates={"tangent":tangent,"direct_blend":data[["direct_blend_XE","direct_blend_YN"]].to_numpy(),
                    "local_radius":np.empty_like(base),"preserved_bearing":np.empty_like(base)}
         splits = [(early,np.ones(len(data),bool))] if protocol=="later_wells" else [
             (whole[0].fold.ne(f).to_numpy(),data.fold.eq(f).to_numpy()) for f in data.fold.unique()]

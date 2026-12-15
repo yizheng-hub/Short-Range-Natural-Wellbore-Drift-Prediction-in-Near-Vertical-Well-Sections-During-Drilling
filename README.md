@@ -1,42 +1,33 @@
-# Short-range forecasting of natural wellbore drift
+# Geometry-guided machine learning for multi-horizon prediction of natural wellbore drift during drilling
 
-How far will a near-vertical wellbore move horizontally if rotary drilling continues, and where will the next survey place it? The study compares forecasts from the same recorded start. Fixed-distance analyses use 40,220 forecast origins in 23 wells. Adjacent-station analyses use 709 survey pairs in 16 wells.
+A local change in direction can shift the well path several surveys ahead. The model learns departures from the tangent in two local frames, adjusts them using completed intervals and projects the resulting direction to a fixed target as drilling advances.
 
-## Repository layout
+## Reproduce the multi-horizon analysis
 
-| Directory | Contents |
-| --- | --- |
-| [config/](config/paths.toml) | Default paths for generated files |
-| [data/](data/) | Authorised input tables |
-| [src/](src/natural_drift/) | Trajectory geometry, quality checks and forecasting |
-| [intermediate/](intermediate/) | Out-of-fold predictions by forecast distance |
-| [output/](output/) | Coordinate continuity checks |
-| [result/](result/) | Model metrics, selected weights and station comparisons |
-| [tests/](tests/) | Automated checks |
-| [docs/](docs/) | Study methods, input schemas and aggregate results |
-
-Run the commands below from the repository root. The input tables follow the [input schema](docs/INPUT_SCHEMA.md). The four working directories keep local data and generated files out of Git. Command-line output paths override the defaults in `config/paths.toml`.
-
-## Adjacent survey stations
-
-Run the comparison on prepared displacement forecasts from held-out wells:
+Use Python 3.13 and install the packages in requirements.txt. Place authorised anonymous inputs in [data](docs/INPUT_SCHEMA.md). The replay starts from held-out station forecasts and survey geometry. Field workbooks, well identities, trained models and row-level inputs stay with the data owner.
 
 ```bash
-python run_station_evaluation.py --input data/anonymous_station_pairs.parquet
-```
-
-The program compares tangent extrapolation, the direct blend and history-based corrections. It writes aggregate errors and paired well-bootstrap intervals. Earlier surveys brought the predicted endpoint closer in 14 of 16 wells. The change in drift-distance error was smaller and varied among wells.
-
-[Study abstract](docs/MANUSCRIPT.md) · [Methods](docs/SUPPLEMENTARY_INFORMATION.md) · [Aggregate results](docs/PROTOCOL_23D_FREEZE_RESULTS.md) · [Input schema](docs/INPUT_SCHEMA.md)
-
-## Installation
-
-Python 3.13 and the frozen package versions are recommended:
-
-```bash
-python -m venv .venv
 python -m pip install -r requirements.txt
+python -m pytest -q
+python run_multi_horizon.py
 ```
+
+The workflow generates [11 figures and up to six tables](docs/PROTOCOL_23D_FREEZE_RESULTS.md) in result/multi_horizon. The auxiliary grid comparison uses two additional summary tables. Keep generated files local.
+
+| Source | Purpose |
+| --- | --- |
+| [learning.py](src/multi_horizon/learning.py) | LightGBM fitting, two local frames and depth-gated calibration on prepared arrays |
+| [replay.py](src/multi_horizon/replay.py) | Fixed depths, original stations and repeated forecasts for the same target |
+| [controls.py](src/multi_horizon/controls.py) | Alternative geometric projections |
+| [robustness.py](src/multi_horizon/robustness.py) | Operating evidence, minimum curvature and well-level resampling |
+| [region_replay.py](src/multi_horizon/region_replay.py) | Sequential spatial uncertainty |
+| [figures.py](src/multi_horizon/figures.py) and [tables.py](src/multi_horizon/tables.py) | Figures, error distributions and paired summaries |
+
+[Study](docs/MANUSCRIPT.md) · [Methods](docs/SUPPLEMENTARY_INFORMATION.md) · [Access](PUBLIC_RELEASE.md)
+
+## Auxiliary analyses
+
+The adjacent-station utility evaluates supplied forecasts on single intervals. Use the multi-horizon command above for comparisons across the 633 common origins.
 
 ## Fixed-distance residual benchmark
 

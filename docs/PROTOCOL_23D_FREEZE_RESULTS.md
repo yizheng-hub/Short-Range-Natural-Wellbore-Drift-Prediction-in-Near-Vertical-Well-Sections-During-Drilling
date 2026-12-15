@@ -1,22 +1,14 @@
-# Natural drift at adjacent original survey stations
+# Mean horizontal endpoint error
 
-Mean errors in centimetres. Strict rotary intervals and later wells are subsets of the full cohort.
+All errors are in millimetres. Six later wells (274 origins) are a subset of the 16 wells (633 origins).
 
-| Protocol | Cohort | Method | Survey pairs | Drift distance | Horizontal endpoint |
-|---|---|---|---:|---:|---:|
-| later_wells | all | direct_blend | 305 | 2.538 | 4.138 |
-| later_wells | all | local_radius | 305 | 2.227 | 3.734 |
-| later_wells | all | preserved_bearing | 305 | 2.216 | 3.728 |
-| later_wells | all | tangent | 305 | 2.259 | 3.902 |
-| later_wells | strict | direct_blend | 225 | 2.906 | 4.704 |
-| later_wells | strict | local_radius | 225 | 2.481 | 4.192 |
-| later_wells | strict | preserved_bearing | 225 | 2.468 | 4.183 |
-| later_wells | strict | tangent | 225 | 2.535 | 4.371 |
-| whole_well | all | direct_blend | 709 | 2.978 | 6.240 |
-| whole_well | all | local_radius | 709 | 2.822 | 5.958 |
-| whole_well | all | preserved_bearing | 709 | 2.778 | 5.963 |
-| whole_well | all | tangent | 709 | 2.863 | 6.215 |
-| whole_well | strict | direct_blend | 614 | 3.104 | 6.660 |
-| whole_well | strict | local_radius | 614 | 2.946 | 6.367 |
-| whole_well | strict | preserved_bearing | 614 | 2.898 | 6.375 |
-| whole_well | strict | tangent | 614 | 2.975 | 6.624 |
+| Target | Tangent | Model | Later tangent | Later model |
+| --- | ---: | ---: | ---: | ---: |
+| Station 1 | 61.70 | 59.07 | 37.80 | 36.20 |
+| Station 2 | 182.82 | 167.98 | 120.28 | 113.61 |
+| Station 3 | 328.32 | 299.54 | 230.90 | 218.08 |
+| 30 m | 66.57 | 63.36 | 41.43 | 39.58 |
+| 60 m | 195.09 | 178.85 | 130.17 | 122.95 |
+| 100 m | 411.11 | 373.61 | 294.99 | 279.13 |
+
+The separate grid comparison uses 40,220 origins from 23 wells. Its 30 m mean errors are 125.53 mm for direct LightGBM, 101.14 mm for the tangent and 97.99 mm for residual LightGBM.
