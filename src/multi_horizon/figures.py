@@ -51,27 +51,69 @@ a=ax[1];z=r.query("method=='raw' and mode=='whole' and step==0 and task==1").gro
 
 for a,title in zip(ax,['(a) Survey spacing','(b) Common forecast origins']):a.set_title(title)
 done('S5',False)
-start(['Forecast from a survey station','Local departure frames','Horizontal path over 100 m','Propagation of the correction'])
+start(['Trajectory and forecast','Two local reference frames','Horizontal path over 100 m','Propagation of the correction'])
 fig.subplots_adjust(hspace=.26)
 a,b=ax[:2]
-for h in (a,b):h.set(xlim=(0,10),ylim=(0,6));h.set_aspect('equal');h.axis('off')
-a.plot([.4,1.6,3,4.5],[.4,.85,1.65,2.75],'o-',color=blue,ms=5)
-a.plot([4.5,8.5],[2.75,5.68],'--',color=gray)
-x=np.linspace(0,1,100)
-a.plot(4.5+4*x,2.75+2.93*x-1.86*np.where(x<.3,x*x/.51,(2*x-.3)/1.7),color=green,lw=2)
-a.scatter(8.5,3.82,marker='*',s=125,color=green)
-a.annotate('',(8.5,3.82),(8.5,5.68),arrowprops=dict(arrowstyle='->',color=orange,lw=1.5))
-for x,y,l,c in [(.35,1.85,'Past surveys',blue),(3.0,3.4,'Origin',blue),(5,5.2,'Tangent',gray),(7,3,'Forecast',green),(3.9,1.05,'Learned correction',orange)]:
- a.text(x,y,l,color=c)
-a.annotate('',(8.59,4.65),(7.95,1.24),arrowprops=dict(arrowstyle='-',color=orange,connectionstyle='arc3,rad=.47'))
-for angle,col,style in [(14,green,'-'),(51,blue,'--')]:
- for k in (0,90):
-  t=np.deg2rad(angle+k);v=np.array([np.cos(t),np.sin(t)]);o=np.array([3.35,1.75])
-  b.annotate('',o+v*(4.95 if not k else 3.25),o-v*1.55,arrowprops=dict(arrowstyle='-|>',lw=1.6,ls=style,color=col))
-b.plot(*o,'ko',ms=4)
-b.text(6.67,5.29,'Latest',color=blue)
-b.text(5.12,1.28,'Weighted trend',color=green)
-b.text(.1,4.92,'Transverse',fontsize=9)
+for h in (a,b):
+ pos=h.get_position()
+ h.set_position([pos.x0,pos.y0+.052,pos.width,pos.height-.052])
+ h.tick_params(pad=3)
+k=next(k for k in lab if lab[k]=='W15')
+q=r.query("mode=='later' and step==0 and well==@k and method=='raw' and task==100").sort_values('start')
+row=q.iloc[len(q)//2]
+i=np.argmin(np.where(d.well_id_std==k,abs(d.MD-row.start),np.inf))
+z=d.iloc[i-3:i]
+assert d.iloc[i-3:i+1].chain.nunique()==1
+inc=z[['truth_XE','truth_YN']].values*1000
+depart=(inc-z[['tangent_XE','tangent_YN']].values*1000)*30/z.horizon_m.values[:,None]
+P=np.vstack((-inc[::-1].cumsum(0)[::-1],[0,0]))
+H=np.arange(101)
+T=H[:,None]*d.iloc[i][['tangent_XE','tangent_YN']].values.astype(float)*1000/d.iloc[i].horizon_m
+M=T+np.where(H<=30,H**2/30,2*H-30)[:,None]/170*(np.array([row.E,row.N])-T[-1])
+def label(a,p,t,off,c,ha='center'):
+ a.annotate(t,p,xytext=off,textcoords='offset points',ha=ha,va='center',fontsize=9,color=c)
+def arrow(ax,p,q,c,ls='-',lw=1.4):
+ ax.annotate('',q,p,arrowprops=dict(arrowstyle='-|>',mutation_scale=10,shrinkA=0,shrinkB=0,color=c,lw=lw,ls=ls))
+a.plot(*P.T,'o-',ms=4.6,color=blue)
+a.plot(*T.T,'--',color=gray,lw=1.35)
+a.plot(*M.T,color=green,lw=1.7)
+a.scatter(0,0,s=25,color='black',zorder=5)
+a.scatter(*T[-1],s=28,marker='^',color=gray)
+a.scatter(*M[-1],s=105,marker='*',color=green,zorder=5)
+arrow(a,T[-1],M[-1],orange)
+label(a,T[-1],'Tangent',(-7,1),gray,'right')
+label(a,M[-1],'Forecast',(4,-11),green)
+label(a,P[-1],'Origin',(-9,6),'black','right')
+label(a,P[1],'Past surveys',(-9,0),blue,'right')
+a.set(xlim=(-830,970),ylim=(-615,785),xticks=[-500,0,500,1000],yticks=[-500,0,500],xlabel='East displacement (mm)',ylabel='North displacement (mm)')
+a.set_aspect('equal',adjustable='datalim')
+inset=a.inset_axes([.578,.073,.38,.365])
+inset.set(xlim=(550,755),ylim=(566,710),xticks=[],yticks=[])
+inset.set_aspect('equal',adjustable='box')
+inset.set_title('100 m correction (mm)',fontsize=8.7,pad=3,weight='normal')
+inset.plot(*T[-1],marker='^',color=gray,ms=5)
+inset.plot(*M[-1],marker='*',color=green,ms=9)
+inset.plot([T[-1,0],M[-1,0],M[-1,0]],[T[-1,1],T[-1,1],M[-1,1]],ls=':',lw=.9,color=gray)
+arrow(inset,T[-1],M[-1],orange)
+for sp in inset.spines.values():sp.set_color('#808080');sp.set_linewidth(.55)
+for xy,txt in [((.33,.17),f'ΔN = −{abs(M[-1,1]-T[-1,1]):.0f}'),((.65,.85),f'ΔE = +{M[-1,0]-T[-1,0]:.0f}')]:
+ inset.text(*xy,txt,fontsize=7.6,transform=inset.transAxes,ha='center')
+v=depart/np.maximum(1,np.linalg.norm(depart,axis=1)[:,None]/200)
+u=np.array([v[-1],np.array([.2,.3,.5])@v])
+u/=np.linalg.norm(u,axis=1)[:,None]
+for j,(e,c,ls) in enumerate(zip(u,[blue,green],['--','-'])):
+ n=np.array([-e[1],e[0]])
+ arrow(b,-22*e,97*e,c,ls)
+ arrow(b,-10*n,51*n,c,ls,1.05)
+for j,(p,off) in enumerate(zip(depart,[(-13,3),(-12,5),(0,-11)])):
+ b.plot([0,p[0]],[0,p[1]],color=gray,lw=.95,ls=':',zorder=1)
+ b.plot(*p,'o',ms=5.7,color=blue,mec='white',mew=.6,zorder=6)
+ label(b,p,['0.2','0.3','0.5'][j],off,blue)
+b.plot(0,0,'ko',ms=4)
+label(b,97*u[0],'Latest',(0,-11),blue)
+label(b,97*u[1],'Weighted trend',(-1,10),green,'right')
+b.set(xlim=(-30,110),ylim=(-16,69),xticks=[-20,0,20,40,60,80,100],yticks=[0,20,40,60],xlabel='East departure (mm)',ylabel='North departure (mm)')
+b.set_aspect('equal',adjustable='datalim')
 a=ax[2]
 def path(a,k):
  q=r.query("mode=='later' and step==0 and well==@k and method=='raw' and task==100").sort_values('start')
