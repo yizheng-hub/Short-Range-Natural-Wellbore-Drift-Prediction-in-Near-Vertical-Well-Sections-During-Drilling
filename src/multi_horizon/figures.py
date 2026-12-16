@@ -44,9 +44,34 @@ def done(i,legend=True):
  for a in ax:a.grid(False,which='both');a.minorticks_off()
  for ext in ['png','pdf']:fig.savefig(figdir/f'Figure_{i}.{ext}',dpi=600,bbox_inches='tight',pad_inches=.055)
  plt.close(fig)
-start(['Survey spacing','Common forecast origins','Horizontal path over 100 m','Propagation of the correction'])
+fig,ax=plt.subplots(1,2,figsize=(7.55,2.6))
+fig.subplots_adjust(wspace=.32,bottom=.24)
 a=ax[0];a.hist(d.horizon_m,bins=np.arange(27,31.21,.15),color=blue,edgecolor='white');a.set(xlabel='Measured-depth interval (m)',ylabel='Survey pairs')
 a=ax[1];z=r.query("method=='raw' and mode=='whole' and step==0 and task==1").groupby('well').size();a.bar(range(16),z,color=[green if k in set(w[w['mode']=='later'].well) else blue for k in z.index]);a.set_xticks(range(16),[lab[k][1:] for k in z.index],fontsize=7);a.set(xlabel='Well number',ylabel='Origins')
+
+for a,title in zip(ax,['(a) Survey spacing','(b) Common forecast origins']):a.set_title(title)
+done('S5',False)
+start(['Forecast from a survey station','Local departure frames','Horizontal path over 100 m','Propagation of the correction'])
+fig.subplots_adjust(hspace=.26)
+a,b=ax[:2]
+for h in (a,b):h.set(xlim=(0,10),ylim=(0,6));h.set_aspect('equal');h.axis('off')
+a.plot([.4,1.6,3,4.5],[.4,.85,1.65,2.75],'o-',color=blue,ms=5)
+a.plot([4.5,8.5],[2.75,5.68],'--',color=gray)
+x=np.linspace(0,1,100)
+a.plot(4.5+4*x,2.75+2.93*x-1.86*np.where(x<.3,x*x/.51,(2*x-.3)/1.7),color=green,lw=2)
+a.scatter(8.5,3.82,marker='*',s=125,color=green)
+a.annotate('',(8.5,3.82),(8.5,5.68),arrowprops=dict(arrowstyle='->',color=orange,lw=1.5))
+for x,y,l,c in [(.35,1.85,'Past surveys',blue),(3.0,3.4,'Origin',blue),(5,5.2,'Tangent',gray),(7,3,'Forecast',green),(3.9,1.05,'Learned correction',orange)]:
+ a.text(x,y,l,color=c)
+a.annotate('',(8.59,4.65),(7.95,1.24),arrowprops=dict(arrowstyle='-',color=orange,connectionstyle='arc3,rad=.47'))
+for angle,col,style in [(14,green,'-'),(51,blue,'--')]:
+ for k in (0,90):
+  t=np.deg2rad(angle+k);v=np.array([np.cos(t),np.sin(t)]);o=np.array([3.35,1.75])
+  b.annotate('',o+v*(4.95 if not k else 3.25),o-v*1.55,arrowprops=dict(arrowstyle='-|>',lw=1.6,ls=style,color=col))
+b.plot(*o,'ko',ms=4)
+b.text(6.67,5.29,'Latest',color=blue)
+b.text(5.12,1.28,'Weighted trend',color=green)
+b.text(.1,4.92,'Transverse',fontsize=9)
 a=ax[2]
 def path(a,k):
  q=r.query("mode=='later' and step==0 and well==@k and method=='raw' and task==100").sort_values('start')
@@ -62,14 +87,7 @@ def path(a,k):
  a.scatter(row.obsE,row.obsN,s=61,marker='D',color=blue);a.scatter(*M[-1],marker='*',s=135,color=green,zorder=5)
  a.set_aspect('equal',adjustable='datalim');a.margins(.10);a.plot([M[-1,0],row.obsE],[M[-1,1],row.obsN],color=orange,lw=1.6,ls=':');a.set(xlabel='East displacement (mm)',ylabel='North displacement (mm)')
  a.xaxis.set_major_locator(MaxNLocator(5))
- if k in ('W08','W04'):
-  a.scatter(0,0,s=38,color='black',marker='o',ec='white',zorder=9)
-  a.annotate('Start',(0,0),xytext=(0,15) if k=='W08' else (-21,7),textcoords='offset points',fontsize=9)
-  for end,txt,col,off in [(M[-1],'Forecast',green,(-26,-20) if k=='W08' else (9,-10)),((row.obsE,row.obsN),'Observed',blue,(-47,6) if k=='W08' else (7,7))]:
-   a.annotate(txt,end,xytext=off,textcoords='offset points',fontsize=9,color=col,weight='bold')
-  a.text(.045,.918,f'Position error: {row.endpoint:.0f} mm',transform=a.transAxes,fontsize=9)
-  a.yaxis.set_major_locator(MaxNLocator(5))
-path(a,'W15')
+path(a,next(k for k in lab if lab[k]=='W15'))
 a=ax[3];H=np.arange(101)
 for z,c,l,ls in [(H,gray,'linear','--'),(H**2/30,orange,'quadratic',':'),(np.where(H<=30,H**2/30,2*H-30),green,'piecewise','-')]:
  a.plot(H,z,color=c,ls=ls);a.text(96,z[-1]+5,l,ha='right',color=c,fontsize=9)
@@ -142,12 +160,14 @@ for j,a in enumerate(ax):
  z=sub(g,'later' if j%2 else 'whole')
  if j<2:
   x=np.arange(3);u=z.bearing.values;v=u+z.length.values
-  for low,high,c,l in [(0,u,'#00645F','Bearing'),(u,v,'#C38B36','Length')]:
+  for low,high,c,l in [(0,100*u/v,'#00645F','Bearing'),(100*u/v,np.full(3,100),'#AC7026','Length')]:
    a.bar(x,high-low,bottom=low,width=.52,color=c,edgecolor='white',lw=.55,label=l)
   for i in range(3):
-   a.text(i,v[i]+.022*v.max(),f'{v[i]:.1f}',ha='center',fontsize=9,weight='bold')
-   a.text(i+.31,u[i],f'{100*u[i]/v[i]:.0f}%',ha='left',va='center',fontsize=8.5,color='#00524D',weight='bold')
-  a.set(ylim=(0,1.17*v.max()),ylabel='Endpoint error\nreduction (mm)',xlim=(-.5,2.79))
+   share=100*u[i]/v[i]
+   a.text(i,104,f'{v[i]:.1f} mm',ha='center',fontsize=9,weight='bold')
+   for y,p in [(share/2,share),((100+share)/2,100-share)]:
+    a.text(i,y,f'{p:.0f}%',ha='center',va='center',color='white',weight='bold')
+  a.set(ylim=(0,119),ylabel='Share of error reduction (%)',xlim=(-.55,2.55))
  else:
   m='later' if j%2 else 'whole'
   for key,c,off,l in [('tangent',blue,-.17,'Tangent'),('raw',green,.17,'Forecast')]:
@@ -168,19 +188,82 @@ for j,a in enumerate(ax):
   a.vlines(xx,b.quantile(.1),b.quantile(.9),color=c,lw=1.6)
   a.vlines(xx,b.quantile(.25),b.quantile(.75),color=c,lw=8,alpha=1)
   line(a,xx,z[key],c,mark,l)
- for i in z.index:a.text(i,.915,f'{z.tangent[i]-z.raw[i]:.1f}',ha='center',transform=a.get_xaxis_transform(),fontsize=9,color='#263947')
- a.margins(x=.09,y=.14)
+ diff=z.tangent-z.raw
+ h=a.inset_axes([.49,.57,.48,.30])
+ h.bar(z.index,diff,color='#00645F',width=.58)
+ h.set(ylim=(0,1.35*diff.max()),xticks=[],yticks=[])
+ h.set_title('Error reduction (mm)',fontsize=8.6,pad=1,weight='normal')
+ for side in ['top','right','left']:h.spines[side].set_visible(False)
+ for i,v in diff.items():h.text(i,v+.04*diff.max(),f'{v:.1f}',ha='center',fontsize=8.3)
+ a.margins(x=.09,y=.08)
  a.set_xticks(z.index);a.set(xlabel='New surveys received',ylabel='Endpoint error (mm)')
 done(6)
-start(['All wells, 100 m','Later wells, 100 m','Well W08','Well W04'])
+a=pd.read_csv('geometry_controls_pairs.csv').query("mode=='later' and task==100")
+a=a[(a.bearing>0)&(a.bearing>=4*a.length.abs())].copy()
+a['diff']=(a[['point','bearing','length']].rank(pct=True)-.5).abs().sum(axis=1)
+x=a.sort_values('diff').iloc[0]
+q=r.query("mode=='later' and task==100 and method in ['raw','tangent']").copy()
+c=q[(q.well==x.well)&((q.start-x.md).abs()<1e-5)&(q.step==0)]
+z=q[q.well.map(lab)=='W04'];l=sorted(z.start.unique());z=z[z.start==l[len(l)//2]]
+def geom(row):
+ i=np.argmin(np.where(d.well_id_std==row.well,abs(d.MD-row.start),np.inf))
+ p=d.iloc[i:i+4]
+ return np.vstack(([0,0],p[['truth_XE','truth_YN']].values.cumsum(0)*1000))[:4]
+
+C,Z=c.copy(),z.copy()
+start(['All wells, 100 m','Later wells, 100 m','Well W05','Well W04'])
 for j,a in enumerate(ax[:2]):
  z=w.query("source=='archive' and task==100 and mode==@m") if False else w[(w.source=='archive')&(w.task==100)&(w['mode']==('later' if j else 'whole'))]
  y=np.arange(len(z));a.axvline(0,color=gray,lw=.8)
  for vals,c,off,mark,label in [(z.tan-z.point,green,-.14,'o','Endpoint'),(z.td-z.dist,orange,.14,'s','Distance')]:
   a.hlines(y+off,0,vals,color=c,lw=1.1);a.scatter(vals,y+off,color=c,marker=mark,s=14,label=label)
  a.set_yticks(y,[lab[k] for k in z.well],fontsize=7);a.invert_yaxis();a.set_xlabel('Error reduction (mm)')
-path(ax[2],'W08');path(ax[3],'W04')
-done(7)
+fig.set_size_inches(7.65,5.52)
+fig.subplots_adjust(left=.102,right=.98,top=.94,bottom=.138,hspace=.40,wspace=.32)
+for j,t in enumerate(['Bearing correction in W05','Forecast updates in W04']):
+ a=ax[2+j];a.set_title('('+chr(99+j)+') '+t,pad=6)
+ a.set(xlabel='East displacement (mm)',ylabel='North displacement (mm)')
+ a.set_aspect('equal',adjustable='box')
+ b=[C,Z][j];p=geom(b.iloc[0]);y=b.iloc[0][['obsE','obsN']].to_numpy(float)
+ a.plot(*np.vstack([p,y]).T,'o-',lw=1.55,color=blue,ms=4.4,mec='white',mew=.5,zorder=4)
+ a.scatter(0,0,color='k',s=20,zorder=5)
+ a.scatter(*y,color=blue,s=38,marker='D',zorder=6)
+ def note(xy,s,off,col='black',side='center'):
+  a.annotate(s,xy,xytext=off,textcoords='offset points',ha=side,va='center',color=col,fontsize=8.7,weight='bold',zorder=8)
+ for i,h in b.groupby('step'):
+  t=h[h.method=='tangent'].iloc[0];m=h[h.method=='raw'].iloc[0]
+  T=np.array([t.E,t.N]);M=np.array([m.E,m.N])
+  assert abs(np.linalg.norm(M-y)-m.endpoint)<1e-4
+  if j==0:
+   a.plot(*np.array([p[i],T]).T,'--',color=gray,lw=1.25)
+   a.plot(*T,marker='^',color=gray,ms=6)
+   note(T,'Tangent',(0,10),gray)
+   note(M,'Forecast',(7,-8),green,'left')
+   note(y,'Reference',(-9,-2),blue,'right')
+   a.plot(*np.array([M,y]).T,ls=':',color=orange,lw=1.6)
+   a.text(.04,.16,'Endpoint error (mm)',transform=a.transAxes,fontsize=9)
+   a.text(.04,.06,f'Tangent  {t.endpoint:.0f}     Model  {m.endpoint:.0f}',transform=a.transAxes,fontsize=9,weight='bold')
+   note((0,0),'Start',(9,4),'black','left')
+  u=np.linspace(0,m.left,101)[:,None]
+  scale=lambda v:np.where(v<30,v*v/30,2*v-30)
+  model=p[i]+(T-p[i])*u/m.left+(M-T)*scale(u)/scale(m.left)
+  a.plot(*model.T,color=green,lw=1.45,ls='-' if i==0 else '--',zorder=2)
+  a.scatter(*M,s=90,color=green,edgecolor='white',linewidth=.4,marker='*',zorder=7)
+ if j==0:a.set(xlim=(-60,940),ylim=(-500,100),xticks=range(0,901,200),yticks=range(-400,101,100))
+ else:
+  a.set(xlim=(-725,75),ylim=(-285,195),xticks=range(-600,1,200),yticks=range(-200,151,100))
+  note((0,0),'Start',(-3,10))
+  note(y,'Reference',(0,11),blue)
+  for i,m in enumerate(b[b.method=='raw'].itertuples()):
+   note((m.E,m.N),['Initial','1','2','3'][i],[(8,-3),(-9,9),(7,-14),(10,-4)][i],green,'left' if i==0 else 'center')
+  for j0,items in enumerate([['mm','Initial','1','2','3'],['Model']+[f'{v:.0f}' for v in b[b.method=='raw'].endpoint],['Tangent']+[f'{v:.0f}' for v in b[b.method=='tangent'].endpoint]]):
+   for k0,(pos,txt) in enumerate(zip([.41,.635,.75,.855,.949],items)):
+    a.text(pos,.25-j0*.098,txt,ha='left' if not k0 else 'center',va='center',transform=a.transAxes,color=['black',green,gray][j0],fontsize=8.45,weight='bold' if not j0 or not k0 else 'normal')
+  a.plot(*b[b.method=='raw'][['E','N']].values.T,ls=':',lw=1.3,color=orange)
+for a in ax[:2]:a.set_ylabel('Well')
+fig.legend([Line2D([],[],marker=m,color=c,lw=1.2,ms=s) for m,c,s in [('o',green,4),('s',orange,4),('o',blue,4),('D',blue,5),('*',green,8)]],['Endpoint error','Distance error','Survey','Reference','Forecast'],loc='lower center',ncol=5,frameon=False,fontsize=9,columnspacing=1.6)
+for ext in ['png','pdf']:fig.savefig(figdir/f'Figure_7.{ext}',dpi=600,bbox_inches='tight',pad_inches=.07)
+plt.close(fig)
 start(['All wells, 60 m','Later wells, 60 m','All wells, 100 m','Later wells, 100 m'])
 for j,a in enumerate(ax):
  v=pd.read_csv('geometry_controls_pairs.csv')

@@ -52,7 +52,7 @@ for m,a in pd.read_csv('geometry_controls_pairs.csv').query('task==100').groupby
   drop=(x.sum()-x)/(len(x)-1)
   rows.append([m,name,x.mean(),*np.quantile(boot,[.025,.975]),drop.min(),drop.max()])
 pd.DataFrame(rows,columns='group alternative alternative_minus_model_mm lo hi drop_min drop_max'.split()).to_csv('paired_rules.csv',index=False)
-for fig in ['1','2','3','4','5','6','7','S1','S2','S3','S4']:
+for fig in ['1','2','3','4','5','6','7','S1','S2','S3','S4','S5']:
  for ext in ['png','pdf']:
   if (folder/'Figures'/f'Figure_{fig}.{ext}').stat().st_size<1000:raise ValueError(fig)
 
@@ -74,4 +74,4 @@ for key,label in [('nested_lstm_residual','LSTM'),('nested_gru_residual','GRU')]
 pd.DataFrame(grid,columns=['Predictor','Target','Position (mm)','Bearing (°)','Seed SD (mm)']).to_csv(tables/'Table_S5.csv',index=False)
 
 
-print('[PASS] 12 evaluations, six tables and eleven figures')
+print('[PASS] 12 evaluations, six tables and twelve figures')

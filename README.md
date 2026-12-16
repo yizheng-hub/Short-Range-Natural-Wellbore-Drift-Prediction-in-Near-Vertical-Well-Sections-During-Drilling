@@ -12,7 +12,9 @@ python -m pytest -q
 python run_multi_horizon.py
 ```
 
-The workflow generates [11 figures and up to six tables](docs/PROTOCOL_23D_FREEZE_RESULTS.md) in result/multi_horizon. The auxiliary grid comparison uses two additional summary tables. Keep generated files local.
+The workflow generates [12 figures and up to six tables](docs/PROTOCOL_23D_FREEZE_RESULTS.md) in result/multi_horizon. The auxiliary grid comparison uses two additional summary tables. Keep generated files local.
+
+Figures 1–7 and S1–S5 use the same anonymous well order. Figure 7c illustrates a bearing correction. Among later-well origins where the positive bearing contribution is at least four times the absolute length contribution, the example minimises the sum of absolute percentile-rank distances from the median for endpoint error and both contributions. Figure 7d follows the middle eligible origin in W04 through three updates. Panels a and b report all wells in each cohort.
 
 | Source | Purpose |
 | --- | --- |
